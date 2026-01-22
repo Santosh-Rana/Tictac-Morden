@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tic-Tac-Toe Pro - Wood Edition</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="https://pl28538646.effectivegatecpm.com/61/46/8d/61468d1350a2c4ee9a368e907a912442.js"></script>
+<style>
+    :root {
+        --primary-color: #8d6e63;
+        --accent-color: #d4a373;
+        --bg-color: #3e2723;
+        --surface-color: #4e342e;
+        --text-primary: #f5f5f5;
+        --text-secondary: #bcaaa4;
+        --board-bg: #2d1b17;
+        --cell-bg: #5d4037;
+        --elevation-low: 0 4px 6px rgba(0,0,0,0.3);
+        --elevation-high: 0 12px 24px rgba(0,0,0,0.5);
+        --cell-shadow: inset 0 1px 3px rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.4);
+        --win-color: #689f38;
+        --lose-color: #d32f2f;
+    }
+
+    body.dark-mode {
+        --bg-color: #1a0f0d;
+        --surface-color: #2d1b17;
+        --text-primary: #e0e0e0;
+        --text-secondary: #8d6e63;
+        --board-bg: #000000;
+        --cell-bg: #3e2723;
+    }
+   * {
+    touch-action: manipulation; /* Zoom delay ko khatam karta hai */
+    -webkit-user-select: none;   /* User text select na kar sake */
+}
+
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        height: 100dvh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        position: relative;
+    }
+
+    .pattern-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.1; transition: opacity 0.3s ease; }
+    .pat-grid { background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, var(--text-secondary) 41px), repeating-linear-gradient(90deg, transparent, transparent 40px, var(--text-secondary) 41px); }
+    .pat-dots { background-image: radial-gradient(var(--text-secondary) 2px, transparent 2px); background-size: 30px 30px; }
+    .pat-lines { background: repeating-linear-gradient(45deg, var(--surface-color), var(--surface-color) 10px, var(--bg-color) 10px, var(--bg-color) 20px); }
+    .pat-cross { background-image: linear-gradient(45deg, var(--surface-color) 25%, transparent 25%, transparent 75%, var(--surface-color) 75%, var(--surface-color)), linear-gradient(45deg, var(--surface-color) 25%, transparent 25%, transparent 75%, var(--surface-color) 75%, var(--surface-color)); background-size: 60px 60px; background-position: 0 0, 30px 30px; }
+
+    .app-bar { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-color); box-shadow: var(--elevation-low); z-index: 10; border-bottom: 2px solid rgba(0,0,0,0.2); }
+    .app-title { font-size: 1.4rem; font-weight: 800; color: var(--accent-color); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+    .settings-btn { background: none; border: none; font-size: 1.4rem; color: var(--text-secondary); cursor: pointer; padding: 8px; transition: transform 0.2s; }
+    .settings-btn:active { transform: rotate(45deg); }
+
+    .main-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 20px; width: 100%; max-width: 500px; margin: 0 auto; z-index: 1; }
+    .status-badge { background-color: var(--primary-color); color: #fff; padding: 8px 24px; border-radius: 4px; font-weight: 600; box-shadow: var(--elevation-low); border: 1px solid rgba(255,255,255,0.1); }
+    
+    .scoreboard { display: flex; width: 100%; justify-content: space-between; gap: 12px; }
+    .score-card { flex: 1; background: var(--surface-color); padding: 12px 5px; border-radius: 4px; text-align: center; box-shadow: var(--elevation-low); border: 1px solid rgba(0,0,0,0.2); }
+    .score-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; display: block; margin-bottom: 4px; }
+    .score-value { font-size: 1.4rem; font-weight: 800; color: var(--accent-color); }
+
+    .game-board-container { width: 100%; display: flex; justify-content: center; }
+    .game-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background-color: var(--board-bg); padding: 10px; border-radius: 8px; width: 100%; aspect-ratio: 1; position: relative; box-shadow: var(--elevation-high); }
+    .cell { background: var(--cell-bg); border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 3rem; cursor: pointer; box-shadow: var(--cell-shadow); transition: all 0.2s; color: var(--text-primary); }
+    .cell:active { transform: scale(0.95); background: var(--primary-color); }
+    .cell.winning { background-color: var(--accent-color); color: var(--bg-color) !important; }
+
+    .hint-pulse { animation: wood-glow 1.5s infinite; border: 3px solid var(--accent-color) !important; z-index: 2; }
+    @keyframes wood-glow {
+        0% { box-shadow: 0 0 5px var(--accent-color); }
+        50% { box-shadow: 0 0 25px var(--accent-color); }
+        100% { box-shadow: 0 0 5px var(--accent-color); }
+    }
+
+    .controls-area { width: 100%; display: flex; flex-direction: column; gap: 15px; }
+    .segmented-control { display: flex; background: var(--board-bg); padding: 4px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); }
+    .seg-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; cursor: pointer; transition: all 0.3s; border-radius: 2px; font-size: 0.9rem; }
+    .seg-btn.active { background-color: var(--primary-color); color: #fff; }
+
+    .btn-hint { background-color: var(--accent-color); color: var(--bg-color); padding: 12px; border: none; border-radius: 4px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; box-shadow: var(--elevation-low); }
+    .btn-hint:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .action-buttons { display: flex; gap: 12px; }
+    .btn { flex: 1; padding: 15px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .btn-restart { background-color: var(--primary-color); color: #fff; box-shadow: var(--elevation-low); }
+    .btn-reset { background-color: transparent; color: var(--text-primary); border: 2px solid var(--primary-color); }
+
+    .strike-line { position: absolute; background-color: var(--accent-color); border-radius: 10px; pointer-events: none; z-index: 5; opacity: 0.7; transition: all 0.5s; }
+    .strike-row-1 { top: 16.6%; left: 5%; height: 6px; width: 0; }
+    .strike-row-2 { top: 50%; left: 5%; height: 6px; width: 0; }
+    .strike-row-3 { top: 83.3%; left: 5%; height: 6px; width: 0; }
+    .strike-col-1 { left: 16.6%; top: 5%; width: 6px; height: 0; }
+    .strike-col-2 { left: 50%; top: 5%; width: 6px; height: 0; }
+    .strike-col-3 { left: 83.3%; top: 5%; width: 6px; height: 0; }
+    .strike-diag-1 { top: 0; left: 0; height: 6px; width: 0; transform: rotate(45deg); transform-origin: top left; }
+    .strike-diag-2 { top: 0; right: 0; height: 6px; width: 0; transform: rotate(-45deg); transform-origin: top right; }
+    .active.strike-row-1, .active.strike-row-2, .active.strike-row-3 { width: 90%; }
+    .active.strike-col-1, .active.strike-col-2, .active.strike-col-3 { height: 90%; }
+    .active.strike-diag-1, .active.strike-diag-2 { width: 140%; }
+
+    .winner-banner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); width: 85%; padding: 30px 20px; z-index: 100; display: flex; flex-direction: column; align-items: center; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); background: var(--surface-color); border-radius: 8px; box-shadow: var(--elevation-high); border: 4px solid var(--accent-color); text-align: center; }
+    .winner-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+    .winner-title { font-size: 2.2rem; font-weight: 900; color: var(--accent-color); margin-bottom: 10px; }
+    .winner-gif { width: 100px; height: 100px; object-fit: contain; margin-bottom: 15px; border-radius: 8px; }
+
+    .celeb-emojis { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+    .sad-emoji-img { width: 80px; height: 80px; object-fit: contain; margin-bottom: 15px; border-radius: 50%; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; display: flex; justify-content: center; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .settings-sheet { background: var(--surface-color); width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 30px; transform: translateY(100%); transition: transform 0.4s ease; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.open .settings-sheet { transform: translateY(0); }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .section-label { font-size: 0.8rem; font-weight: 800; color: var(--accent-color); text-transform: uppercase; margin-bottom: 15px; display: block; letter-spacing: 1px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .theme-option { width: 100%; aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 2px solid transparent; box-shadow: var(--elevation-low); }
+    .theme-option.selected { border-color: #fff; transform: scale(1.1); }
+
+    .about-container { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .about-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .social-link { display: flex; align-items: center; justify-content: space-between; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px; text-decoration: none; color: var(--text-primary); margin-bottom: 10px; }
+
+    .privacy-policy { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 20px; margin-top: 20px; }
+    .privacy-header { font-size: 1.1rem; font-weight: 800; color: var(--accent-color); margin-bottom: 12px; border-bottom: 1px solid var(--accent-color); padding-bottom: 8px; }
+
+    .ad-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .ad-overlay.open { opacity: 1; pointer-events: auto; }
+    .ad-container { background: var(--surface-color); padding: 20px; border-radius: 12px; max-width: 90%; text-align: center; position: relative; }
+    .ad-timer { font-size: 1.2rem; color: var(--accent-color); font-weight: 800; margin-bottom: 15px; }
+    .ad-close-btn { position: absolute; top: 10px; right: 10px; background: var(--accent-color); color: var(--bg-color); border: none; padding: 8px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; display: none; }
+    .ad-close-btn.visible { display: block; }
+
+    .hide { display: none !important; }
+    @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .mark-anim { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .toast {
+    position: fixed;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--surface-color); /* Theme ke hisaab se dark background */
+    color: var(--accent-color); /* Highlighted text color */
+    padding: 12px 20px;
+    border-radius: 8px; /* Wood theme ke liye thoda square-ish round */
+    border: 1px solid var(--accent-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 9999;
+    transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-weight: 600;
+}
+
+.toast.show {
+    bottom: 40px;
+}
+
+.toast i {
+    font-size: 1.2rem;
+}
+
+
+</style>
+</head>
+<body>
+
+<div id="bg-pattern" class="pattern-bg"></div>
+
+<header class="app-bar">
+    <div class="app-title">TIC-TAC-TOE PRO</div>
+    <button class="settings-btn" onclick="toggleSettings(true)">
+        <i class="fa-solid fa-gear"></i>
+    </button>
+</header>
+
+<div class="main-container">
+    <div id="winner-banner" class="winner-banner">
+        <div id="emoji-container"></div>
+        <div class="winner-title" id="winner-text">VICTORY!</div>
+        <div style="color: var(--text-secondary)">TAP NEW ROUND TO CONTINUE</div>
+    </div>
+
+    <div id="status" class="status-badge">YOUR TURN (X)</div>
+
+    <div class="scoreboard">
+        <div class="score-card"><span class="score-label">PLAYER X</span><span id="score-x" class="score-value">0</span></div>
+        <div class="score-card"><span class="score-label">DRAW</span><span id="score-draw" class="score-value">0</span></div>
+        <div class="score-card"><span class="score-label">PLAYER O</span><span id="score-o" class="score-value">0</span></div>
+    </div>
+
+    <div class="game-board-container">
+        <div class="game-board" id="board">
+            <div id="strike-line" class="strike-line"></div>
+            <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"></div>
+        </div>
+    </div>
+
+    <div class="controls-area">
+        <div class="segmented-control">
+            <button class="seg-btn active" id="mode-ai" onclick="setMode('pva')"> <i class="fa-solid fa-robot"></i> VS <i class="fa-solid fa-user"></i> </button>
+            <button class="seg-btn" id="mode-human" onclick="setMode('pvp')"> <i class="fa-solid fa-user"></i> VS <i class="fa-solid fa-user"></i> </button>
+        </div>
+        <div class="segmented-control" id="diff-selector">
+            <button class="seg-btn" id="diff-easy" onclick="setDifficulty('easy')">EASY</button>
+            <button class="seg-btn active" id="diff-medium" onclick="setDifficulty('medium')">MEDIUM</button>
+            <button class="seg-btn" id="diff-hard" onclick="setDifficulty('hard')">HARD</button>
+        </div>
+        
+        <button id="btn-hint" class="btn-hint hide" onclick="getWinTip()">
+            <i class="fa-solid fa-lightbulb"></i> <span id="hint-text">GET AI TIP (3 LEFT)</span>
+        </button>
+
+        <button id="btn-watch-ad" class="btn-hint hide" onclick="watchAdForTip()">
+            <i class="fa-solid fa-video"></i> <span>WATCH AD TO UNLOCK 1 TIP</span>
+        </button>
+
+        <div class="action-buttons">
+            <button class="btn btn-reset" onclick="resetScores()"><i class="fa-solid fa-trash-can"></i></button>
+            <button class="btn btn-restart" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> NEW ROUND</button>
+        </div>
+    </div>
+</div>
+
+<div class="ad-overlay" id="ad-overlay">
+    <div class="ad-container">
+        <div class="ad-timer" id="ad-timer">Please wait <span id="timer-seconds">10</span> seconds...</div>
+        <div style="color: var(--text-secondary); margin-bottom: 20px;">Ad is loading...</div>
+        <button class="ad-close-btn" id="ad-close-btn" onclick="closeAd()">✖ CLOSE AD</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="settings-modal" onclick="if(event.target === this) toggleSettings(false)">
+    <div class="settings-sheet">
+        <div class="sheet-header">
+            <span style="font-size: 1.2rem; font-weight: 800">SETTINGS</span>
+            <button style="background:none; border:none; color:var(--text-secondary); font-size: 1.5rem" onclick="toggleSettings(false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="setting-section">
+            <span class="section-label">SOUND & FEEDBACK</span>
+            <div onclick="toggleSound()" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.2); padding:15px; border-radius:8px; cursor:pointer; margin-bottom: 10px;">
+                <div style="display:flex; align-items:center; gap:15px">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                    <span>GAME SOUNDS</span>
+                </div>
+                <span id="sound-status" style="font-weight:800; color:var(--accent-color)">ON</span>
+            </div>
+        </div>
+
+        <div class="setting-section" style="margin-top:15px">
+            <span class="section-label">THEME MODE</span>
+            <div onclick="toggleDarkMode()" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.2); padding:15px; border-radius:8px; cursor:pointer">
+                <div style="display:flex; align-items:center; gap:15px">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                    <span>TOGGLE DARK MODE</span>
+                </div>
+                <span id="dark-mode-status" style="font-weight:800; color:var(--accent-color)">OFF</span>
+            </div>
+        </div>
+
+        <div class="setting-section" style="margin-top:25px">
+            <span class="section-label">WOODEN TONES</span>
+            <div class="theme-grid" id="theme-grid"></div>
+        </div>
+
+        <div class="setting-section" style="margin-top:25px">
+            <span class="section-label">GRAIN PATTERN</span>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                <button class="seg-btn" onclick="setPattern('none')">NONE</button>
+                <button class="seg-btn" onclick="setPattern('pat-grid')">GRID</button>
+                <button class="seg-btn" onclick="setPattern('pat-dots')">DOTS</button>
+                <button class="seg-btn" onclick="setPattern('pat-lines')">LINES</button>
+                <button class="seg-btn" onclick="setPattern('pat-cross')">GRAIN</button>
+            </div>
+        </div>
+
+        <div class="setting-section" style="margin-top:25px">
+            <span class="section-label">DEVELOPER INFO</span>
+            <div class="about-container">
+                <div class="about-row"><span>APP</span><span style="font-weight:700">TIC-TAC-TOE PRO</span></div>
+                <div class="about-row"><span>DEV</span><span style="font-weight:700">SANTOSH RANA</span></div>
+                <div class="about-row"><span>LOC</span><span style="font-weight:700">INDIA 🇮🇳</span></div>
+            </div>
+            <a href="https://www.instagram.com/santosh_rana_23/" target="_blank" class="social-link">
+                <span><i class="fa-brands fa-instagram"></i> INSTAGRAM</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+            <a href="https://x.com/Santosh_code143" target="_blank" class="social-link">
+                <span><i class="fa-brands fa-x-twitter"></i> FOLLOW ON X</span>
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+
+        <div class="privacy-policy"> 
+            <div class="privacy-header">Privacy Policy</div>
+            <div>
+                <p><strong>Data :</strong> This application does not collect any personal data or information from users.</p>
+                <p><strong>privacy ContentCollection:</strong> No login credential,personal information or sensetive data is stored or tracked</p>
+                <p><strong>Game Data:</strong> All game scores and settings remain local to your device or browser session only.</p>
+                <p><strong>External Links:</strong> Social media links open in your external browser and are subject to their respective privacy policies.</p>
+                <p><strong>Privacy Commitment:</strong> Your gameplay experience is completely private and secure.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toast" class="toast">
+    <i id="toast-icon"></i> 
+    <span id="toast-text"></span>
+</div>
+
+
+<script>
+  atOptions = {
+    'key': '671d218c790a52b51d0c660d585a3e8a',
+    'format': 'iframe',
+    'height': 50,
+    'width': 320,
+    'params': {}
+  };
+</script>
+<script src="https://www.highperformanceformat.com/671d218c790a52b51d0c660d585a3e8a/invoke.js"></script>
+
+<script>
+    const PLAYER_X = 'X';
+    const PLAYER_O = 'O';
+    let board = Array(9).fill(null);
+    let gameActive = true;
+    let currentPlayer = PLAYER_X;
+    let difficulty = 'medium'; 
+    let gameMode = 'pva'; 
+    let scores = { x: 0, o: 0, draws: 0 };
+    let isDarkMode = false;
+    let isSoundEnabled = true;
+    let isTipActive = false;
+    let tipSessionUsed = false;
+    let adTipsEarned = 0;
+
+    const audioAssets = {
+        tap: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'),
+        win: new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3'),
+        draw: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3'),
+        click: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),
+        celebration: new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3') 
+    };
+
+    Object.values(audioAssets).forEach(a => { a.preload = 'auto'; a.volume = 0.4; });
+
+    const themes = [
+        { id: 'walnut', prim: '#5d4037', acc: '#d4a373' },
+        { id: 'oak', prim: '#8d6e63', acc: '#edc9af' },
+        { id: 'mahogany', prim: '#4e342e', acc: '#bf360c' },
+        { id: 'pine', prim: '#795548', acc: '#c5e1a5' },
+        { id: 'ebony', prim: '#212121', acc: '#b0bec5' },
+        { id: 'cherry', prim: '#3e2723', acc: '#ff8a65' }
+    ];
+
+    const cells = document.querySelectorAll('.cell');
+    const statusDisplay = document.getElementById('status');
+    const strikeLine = document.getElementById('strike-line');
+    const winnerBanner = document.getElementById('winner-banner');
+    const winnerText = document.getElementById('winner-text');
+    const hintBtn = document.getElementById('btn-hint');
+    const hintText = document.getElementById('hint-text');
+    const watchAdBtn = document.getElementById('btn-watch-ad');
+    const emojiContainer = document.getElementById('emoji-container');
+
+    const winningConditions = [
+        { indices: [0, 1, 2], class: 'strike-row-1' }, { indices: [3, 4, 5], class: 'strike-row-2' }, { indices: [6, 7, 8], class: 'strike-row-3' },
+        { indices: [0, 3, 6], class: 'strike-col-1' }, { indices: [1, 4, 7], class: 'strike-col-2' }, { indices: [2, 5, 8], class: 'strike-col-3' },
+        { indices: [0, 4, 8], class: 'strike-diag-1' }, { indices: [2, 4, 6], class: 'strike-diag-2' }
+    ];
+
+    window.onload = () => {
+        const grid = document.getElementById('theme-grid');
+        themes.forEach(t => {
+            const opt = document.createElement('div');
+            opt.className = 'theme-option';
+            opt.dataset.id = t.id;
+            opt.style.background = `linear-gradient(135deg, ${t.prim}, ${t.acc})`;
+            opt.onclick = () => { playSfx('click'); applyTheme(t.id); };
+            grid.appendChild(opt);
+        });
+
+        if(localStorage.getItem('ttt_dark') === 'true') toggleDarkMode();
+        isSoundEnabled = localStorage.getItem('ttt_sound') !== 'false';
+        updateSoundUI();
+
+        applyTheme(localStorage.getItem('ttt_theme_id') || 'oak');
+        setPattern(localStorage.getItem('ttt_pattern') || 'none');
+        cells.forEach(c => c.addEventListener('click', handleCellClick));
+        
+        adTipsEarned = parseInt(localStorage.getItem('ttt_ad_tips') || '0');
+        updateHintUI();
+    };
+
+    function playSfx(type) {
+        if (!isSoundEnabled) return;
+        const sound = audioAssets[type];
+        if (sound) {
+            sound.currentTime = 0;
+            sound.play().catch(() => {}); 
+        }
+    }
+
+    function triggerHaptic(intensity) {
+        if (!isSoundEnabled || !navigator.vibrate) return;
+        if (intensity === 'light') navigator.vibrate(20);
+        else if (intensity === 'success') navigator.vibrate([50, 30, 50]);
+    }
+
+    function toggleSound() {
+    isSoundEnabled = !isSoundEnabled; 
+    localStorage.setItem('ttt_sound', isSoundEnabled);
+    updateSoundUI();
+    
+    if(isSoundEnabled) {
+        showToast("Sound Enabled", "fa-solid fa-volume-high");
+    } else {
+        showToast("Sound Muted", "fa-solid fa-volume-xmark");
+    }
+}
+
+    
+function updateSoundUI() {
+    const icon = document.getElementById('sound-icon');
+    const status = document.getElementById('sound-status');
+    icon.className = isSoundEnabled ? "fa-solid fa-volume-high" : "fa-solid fa-volume-xmark";
+    status.innerText = isSoundEnabled ? "ON" : "OFF";
+    status.style.color = isSoundEnabled ? "var(--accent-color)" : "var(--text-secondary)";
+}
+
+function handleCellClick(e) {
+    const index = e.target.getAttribute('data-index');
+    
+    if (board[index] || !gameActive) return;
+    if (gameMode === 'pva' && currentPlayer !== PLAYER_X) return;
+    
+    playSfx('tap');
+    triggerHaptic('light');
+    executeMove(index, currentPlayer);
+    
+    if (gameActive && gameMode === 'pva' && currentPlayer === PLAYER_O) {
+        statusDisplay.innerText = "AI THINKING...";
+        setTimeout(makeAIMove, 600);
+    }
+}
+
+function executeMove(index, player) {
+    board[index] = player;
+    const cell = cells[index];
+    cells.forEach(c => c.classList.remove('hint-pulse'));
+    cell.innerHTML = `<i class="fa-solid ${player === PLAYER_X ? 'fa-xmark' : 'fa-o'} mark-anim"></i>`;
+    cell.style.color = player === PLAYER_X ? 'var(--text-primary)' : 'var(--accent-color)';
+
+    const winCombo = checkWin(board, player);
+    if (winCombo) {
+        endGame(false, player, winCombo);
+    } else if (board.every(s => s !== null)) {
+        endGame(true);
+    } else {
+        if (gameMode === 'pvp') {
+            currentPlayer = currentPlayer === PLAYER_X ? PLAYER_O : PLAYER_X;
+            statusDisplay.innerText = `PLAYER ${currentPlayer}'S TURN`;
+        } else if (player === PLAYER_O) {
+            currentPlayer = PLAYER_X;
+            statusDisplay.innerText = "YOUR TURN (X)";
+            if (isTipActive) highlightBestMove();
+        } else if (player === PLAYER_X && gameMode === 'pva') {
+            currentPlayer = PLAYER_O;
+        }
+    }
+}
+
+function checkWin(currBoard, player) {
+    return winningConditions.find(cond => cond.indices.every(i => currBoard[i] === player));
+}
+
+function makeAIMove() {
+    if (!gameActive) return;
+    let move;
+    if (isTipActive) {
+        move = getProfessionalLosingMove();
+    } else {
+        if (difficulty === 'easy') move = getRandomMove();
+        else if (difficulty === 'medium') move = findBestImmediateMove(PLAYER_O) ?? findBestImmediateMove(PLAYER_X) ?? getRandomMove();
+        else move = getMinimaxMove(PLAYER_O);
+    }
+    playSfx('tap');
+    executeMove(move, PLAYER_O);
+}
+
+function getProfessionalLosingMove() {
+    let blockMove = findBestImmediateMove(PLAYER_X);
+    if (blockMove !== null) return blockMove;
+    let winMove = findBestImmediateMove(PLAYER_O);
+    const moves = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+    let candidates = [];
+    for (let m of moves) {
+        if (m === winMove) continue; 
+        board[m] = PLAYER_O;
+        let score = minimax(board, PLAYER_X).score;
+        board[m] = null;
+        candidates.push({index: m, score: score});
+    }
+    candidates.sort((a, b) => a.score - b.score);
+    return candidates[0] ? candidates[0].index : moves[0];
+}
+
+function getMinimaxMove(player) {
+    if (board.filter(s => s === null).length >= 8) {
+        if (!board[4]) return 4;
+        return [0, 2, 6, 8][Math.floor(Math.random() * 4)];
+    }
+    return minimax(board, player).index;
+}
+
+function minimax(newBoard, player) {
+    const avail = newBoard.map((v, i) => v === null ? i : null).filter(v => v !== null);
+    if (checkWin(newBoard, PLAYER_X)) return { score: -10 };
+    if (checkWin(newBoard, PLAYER_O)) return { score: 10 };
+    if (avail.length === 0) return { score: 0 };
+
+    const moves = [];
+    for (let i = 0; i < avail.length; i++) {
+        let move = { index: avail[i] };
+        newBoard[avail[i]] = player;
+        move.score = minimax(newBoard, player === PLAYER_O ? PLAYER_X : PLAYER_O).score;
+        newBoard[avail[i]] = null;
+        moves.push(move);
+    }
+
+    let bestMove;
+    if (player === PLAYER_O) {
+        let bestScore = -Infinity;
+        for (let i = 0; i < moves.length; i++) {
+            if (moves[i].score > bestScore) { bestScore = moves[i].score; bestMove = i; }
+        }
+    } else {
+        let bestScore = Infinity;
+        for (let i = 0; i < moves.length; i++) {
+            if (moves[i].score < bestScore) { bestScore = moves[i].score; bestMove = i; }
+        }
+    }
+    return moves[bestMove];
+}
+
+function findBestImmediateMove(player) {
+    for (let i = 0; i < 9; i++) {
+        if (!board[i]) {
+            board[i] = player;
+            if (checkWin(board, player)) { board[i] = null; return i; }
+            board[i] = null;
+        }
+    }
+    return null;
+}
+
+function getRandomMove() {
+    const avail = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+    return avail[Math.floor(Math.random() * avail.length)];
+}
+
+function getWinTip() {
+    if (difficulty !== 'hard' || !gameActive || currentPlayer !== PLAYER_X) return;
+    const data = checkHintLimit();
+    if (data.dailyRemaining <= 0 && adTipsEarned <= 0) return;
+    
+    playSfx('click');
+    
+    if (data.dailyRemaining > 0) {
+        data.dailyCount++;
+        localStorage.setItem('ttt_tip_count', data.dailyCount);
+    } else if (adTipsEarned > 0) {
+        adTipsEarned--;
+        localStorage.setItem('ttt_ad_tips', adTipsEarned);
+    }
+    
+    isTipActive = true;
+    tipSessionUsed = true;
+    highlightBestMove();
+    updateHintUI();
+}
+
+function highlightBestMove() {
+    if (!gameActive) return;
+    const move = minimax(board, PLAYER_X).index;
+    cells.forEach(c => c.classList.remove('hint-pulse'));
+    cells[move].classList.add('hint-pulse');
+}
+
+function checkHintLimit() {
+    const today = new Date().toDateString();
+    const savedDate = localStorage.getItem('ttt_tip_date');
+    let count = parseInt(localStorage.getItem('ttt_tip_count') || '0');
+    if (savedDate !== today) { 
+        count = 0; 
+        localStorage.setItem('ttt_tip_count', '0'); 
+        localStorage.setItem('ttt_tip_date', today); 
+    }
+    return { dailyCount: count, dailyRemaining: Math.max(0, 3 - count) };
+}
+
+function updateHintUI() {
+    const data = checkHintLimit();
+    
+    if (difficulty === 'hard' && gameMode === 'pva') {
+        const totalTips = data.dailyRemaining + adTipsEarned;
+        
+        if (isTipActive) { 
+            hintText.innerText = "GUIDANCE ACTIVE"; 
+            hintBtn.disabled = true; 
+            hintBtn.classList.remove('hide');
+            watchAdBtn.classList.add('hide');
+        } else if (totalTips > 0) { 
+            hintText.innerText = `GET AI TIP (${totalTips} LEFT)`; 
+            hintBtn.disabled = false; 
+            hintBtn.classList.remove('hide');
+            watchAdBtn.classList.add('hide');
+        } else { 
+            hintBtn.classList.add('hide');
+            watchAdBtn.classList.remove('hide');
+        }
+    } else { 
+        hintBtn.classList.add('hide'); 
+        watchAdBtn.classList.add('hide');
+    }
+}
+
+function watchAdForTip() {
+    playSfx('click');
+    
+    // 1. Real Adsterra Direct Link ko naye tab mein kholein
+    // Yahan apna real Adsterra Direct Link dalein
+    const adLink = "https://www.effectivegatecpm.com/vgpnakrik2?key=29e9cc99dfa991493cfd9df2d6075655"; 
+    window.open(adLink, '_blank');
+
+    // 2. Ab timer wala overlay dikhayein taaki user wapas aaye toh wait kare
+    const adOverlay = document.getElementById('ad-overlay');
+    const adCloseBtn = document.getElementById('ad-close-btn');
+    const timerElement = document.getElementById('timer-seconds');
+    
+    adOverlay.classList.add('open');
+    adCloseBtn.classList.remove('visible');
+    
+    let timeLeft = 10; // 10 second ka wait time
+    timerElement.innerText = timeLeft;
+    
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timerElement.innerText = timeLeft;
+        
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            adCloseBtn.classList.add('visible');
+        }
+    }, 1000);
+}
+
+
+function closeAd() {
+    playSfx('click');
+    document.getElementById('ad-overlay').classList.remove('open');
+    
+    adTipsEarned++;
+    localStorage.setItem('ttt_ad_tips', adTipsEarned);
+    updateHintUI();
+}
+
+function triggerCelebration() {
+    playSfx('celebration');
+    
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+    function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+    }
+
+    const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+
+        const particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+    }, 250);
+}
+
+function endGame(draw, winner, combo) {
+    gameActive = false;
+    isTipActive = false;
+    
+    const container = document.getElementById('emoji-container');
+    container.innerHTML = '';
+    
+    const statusImg = document.createElement('img');
+    statusImg.style.width = "130px"; 
+    statusImg.style.height = "130px";
+    statusImg.style.objectFit = "contain";
+    statusImg.className = "mark-anim";
+
+    if (draw) {
+        playSfx('draw');
+        scores.draws++; 
+        statusDisplay.innerText = "DRAW!"; 
+        winnerText.innerText = "IT'S A DRAW";
+        statusImg.src = 'https://static.vecteezy.com/system/resources/thumbnails/071/929/769/small/teal-red-cartoon-hands-business-handshake-3-d-icon-isolated-on-a-transparent-background-png.png'; // Rone wala PNG
+    } else {
+        playSfx('win');
+        triggerCelebration(); 
+        triggerHaptic('success');
+        
+        if (winner === PLAYER_X) {
+            scores.x++;
+            // Message Logic for Human vs Human
+            if (gameMode === 'pvp') {
+                winnerText.innerText = "PLAYER X WINS!";
+            } else {
+                winnerText.innerText = "YOU WIN!";
+            }
+            statusDisplay.innerText = "VICTORY!";
+        } else {
+            scores.o++;
+            // Message Logic for Human vs Human
+            if (gameMode === 'pvp') {
+                winnerText.innerText = "PLAYER O WINS!";
+            } else {
+                winnerText.innerText = "AI WINS!";
+            }
+            statusDisplay.innerText = winner === PLAYER_O && gameMode === 'pva' ? "DEFEAT!" : "VICTORY!";
+        }
+        
+        statusImg.src = 'https://static.vecteezy.com/system/resources/previews/053/292/692/non_2x/party-face-emoji-on-transparent-free-png.png'; // Chashme wala PNG
+        strikeLine.className = `strike-line ${combo.class} active`;
+        combo.indices.forEach(i => cells[i].classList.add('winning'));
+    }
+    
+    container.appendChild(statusImg);
+    document.getElementById('score-x').innerText = scores.x;
+    document.getElementById('score-o').innerText = scores.o;
+    document.getElementById('score-draw').innerText = scores.draws;
+    setTimeout(() => winnerBanner.classList.add('visible'), 600);
+}
+
+
+
+function setMode(mode) {
+    playSfx('click');
+    gameMode = mode;
+    document.getElementById('mode-ai').classList.toggle('active', mode === 'pva');
+    document.getElementById('mode-human').classList.toggle('active', mode === 'pvp');
+    document.getElementById('diff-selector').classList.toggle('hide', mode === 'pvp');
+    restartGame();
+}
+
+function setDifficulty(level) {
+    playSfx('click'); // Click sound bajega
+    difficulty = level;
+    
+    // Sabhi difficulty buttons se active class hatana aur sahi button par lagana
+    document.querySelectorAll('#diff-selector .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.id === `diff-${level}`);
+    });
+
+    // --- TOAST NOTIFICATION LOGIC ---
+    // Font Awesome Icons ke saath
+    if (level === 'easy') {
+        showToast("Difficulty: EASY", "fa-solid fa-baby"); 
+    } else if (level === 'medium') {
+        showToast("Difficulty: MEDIUM", "fa-solid fa-user-gear"); 
+    } else if (level === 'hard') {
+        showToast("Difficulty: HARD", "fa-solid fa-skull"); 
+    }
+
+    restartGame(); // Game reset karne ke liye
+}
+
+
+function restartGame() {
+    playSfx('click');
+    board.fill(null); 
+    gameActive = true; 
+    currentPlayer = PLAYER_X;
+    isTipActive = false; 
+    tipSessionUsed = false;
+    statusDisplay.innerText = gameMode === 'pva' ? "YOUR TURN (X)" : "PLAYER X'S TURN";
+    cells.forEach(c => { c.innerHTML = ''; c.className = 'cell'; c.style.color = ''; });
+    strikeLine.className = 'strike-line';
+    winnerBanner.classList.remove('visible');
+    updateHintUI();
+}
+
+function resetScores() {
+    playSfx('click');
+    scores = { x: 0, o: 0, draws: 0 };
+    document.getElementById('score-x').innerText = '0'; 
+    document.getElementById('score-o').innerText = '0'; 
+    document.getElementById('score-draw').innerText = '0';
+    restartGame();
+}
+
+function toggleSettings(show) { 
+    playSfx('click');
+    document.getElementById('settings-modal').classList.toggle('open', show); 
+}
+
+function toggleDarkMode() {
+    isDarkMode = !isDarkMode;
+    document.body.classList.toggle('dark-mode', isDarkMode);
+    localStorage.setItem('ttt_dark', isDarkMode);
+    
+    if(isDarkMode) {
+        showToast("Dark Mode On", "fa-solid fa-moon");
+    } else {
+        showToast("Light Mode On", "fa-solid fa-sun");
+    }
+}
+
+
+function applyTheme(id) {
+    const t = themes.find(x => x.id === id);
+    document.documentElement.style.setProperty('--primary-color', t.prim);
+    document.documentElement.style.setProperty('--accent-color', t.acc);
+    document.querySelectorAll('.theme-option').forEach(opt => opt.classList.toggle('selected', opt.dataset.id === id));
+    localStorage.setItem('ttt_theme_id', id);
+    showToast("Theme: " + id.toUpperCase(), "fa-solid fa-palette");
+}
+
+function setPattern(pat) {
+    playSfx('click');
+    document.getElementById('bg-pattern').className = `pattern-bg ${pat}`;
+    localStorage.setItem('ttt_pattern', pat);
+    showToast("Pattern Changed", "fa-solid fa-brush");
+}
+
+function showToast(message, iconClass) {
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    const toastIcon = document.getElementById('toast-icon');
+
+    toastText.innerText = message;
+    toastIcon.className = iconClass; // Yahan Font Awesome ka icon class aayega
+    
+    toast.classList.add('show');
+    
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2500);
+}
+
+
+
+</script>
+</body>
+</html>
