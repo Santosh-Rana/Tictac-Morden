@@ -181,6 +181,47 @@
     font-size: 1.2rem;
 }
 
+/* Bottom Banner Styling */
+.ad-footer-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px; /* Chota banner taaki game crash na dikhe */
+    background: var(--surface-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    border-top: 2px solid var(--accent-color);
+    overflow: hidden;
+}
+
+/* Floating Social Bar */
+.floating-social {
+    position: fixed;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 99;
+}
+
+.floating-social a {
+    background: var(--primary-color);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    box-shadow: var(--elevation-low);
+    border: 1px solid var(--accent-color);
+}
 
 </style>
 </head>
@@ -242,14 +283,6 @@
             <button class="btn btn-reset" onclick="resetScores()"><i class="fa-solid fa-trash-can"></i></button>
             <button class="btn btn-restart" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> NEW ROUND</button>
         </div>
-    </div>
-</div>
-
-<div class="ad-overlay" id="ad-overlay">
-    <div class="ad-container">
-        <div class="ad-timer" id="ad-timer">Please wait <span id="timer-seconds">10</span> seconds...</div>
-        <div style="color: var(--text-secondary); margin-bottom: 20px;">Ad is loading...</div>
-        <button class="ad-close-btn" id="ad-close-btn" onclick="closeAd()">✖ CLOSE AD</button>
     </div>
 </div>
 
@@ -331,7 +364,24 @@
     <i id="toast-icon"></i> 
     <span id="toast-text"></span>
 </div>
+<div class="floating-social">
+    <a href="https://www.instagram.com/santosh_rana_23/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+    <a href="https://x.com/Santosh_code143" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+</div>
 
+<div class="ad-footer-banner">
+    <script type="text/javascript">
+	atOptions = {
+		'key' : '671d218c790a52b51d0c660d585a3e8a',
+		'format' : 'iframe',
+		'height' : 50,
+		'width' : 320,
+		'params' : {}
+	};
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/671d218c790a52b51d0c660d585a3e8a/invoke.js"></script>
+</div>
+ 
 
 <script>
   atOptions = {
@@ -649,37 +699,25 @@ function updateHintUI() {
         watchAdBtn.classList.add('hide');
     }
 }
-
 function watchAdForTip() {
     playSfx('click');
     
-    // 1. Real Adsterra Direct Link ko naye tab mein kholein
-    // Yahan apna real Adsterra Direct Link dalein
+    // 1. Ad open karein (New Tab)
     const adLink = "https://www.effectivegatecpm.com/vgpnakrik2?key=29e9cc99dfa991493cfd9df2d6075655"; 
     window.open(adLink, '_blank');
 
-    // 2. Ab timer wala overlay dikhayein taaki user wapas aaye toh wait kare
-    const adOverlay = document.getElementById('ad-overlay');
-    const adCloseBtn = document.getElementById('ad-close-btn');
-    const timerElement = document.getElementById('timer-seconds');
-    
-    adOverlay.classList.add('open');
-    adCloseBtn.classList.remove('visible');
-    
-    let timeLeft = 10; // 10 second ka wait time
-    timerElement.innerText = timeLeft;
-    
-    const countdown = setInterval(() => {
-        timeLeft--;
-        timerElement.innerText = timeLeft;
-        
-        if (timeLeft <= 0) {
-            clearInterval(countdown);
-            adCloseBtn.classList.add('visible');
-        }
-    }, 1000);
-}
+    // 2. User ko batayein ki tip load ho rahi hai (Toast use karke)
+    showToast("Ad Opened! Tip unlocking in 5s...", "fa-solid fa-clock");
 
+    // 3. Bina screen block kiye background mein reward dein
+    setTimeout(() => {
+        adTipsEarned++;
+        localStorage.setItem('ttt_ad_tips', adTipsEarned);
+        updateHintUI();
+        showToast("Tip Unlocked! Use it now.", "fa-solid fa-lightbulb");
+    }, 5000); // 5 second ka wait
+}
+ 
 
 function closeAd() {
     playSfx('click');
