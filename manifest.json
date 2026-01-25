@@ -1,16 +1,16 @@
 {
-  "short_name": "TTT Pro",
-  "name": "Tic-Tac-Toe Pro Wood",
-  "start_url": "./index.html",
+  "name": "Pro Mobile Web",
+  "short_name": "ProWeb",
+  "start_url": "/index.html",
   "display": "standalone",
-  "theme_color": "#8d6e63",
-  "background_color": "#3e2723",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "description": "Professional Mobile Friendly Web Application",
   "icons": [
     {
-      "src": "https://static.vecteezy.com/system/resources/previews/053/292/692/non_2x/party-face-emoji-on-transparent-free-png.png",
-      "sizes": "512x512",
+      "src": "https://via.placeholder.com/192",
+      "sizes": "192x192",
       "type": "image/png"
     }
   ]
 }
-
