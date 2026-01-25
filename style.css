@@ -1,0 +1,291 @@
+:root {
+        --primary-color: #8d6e63;
+        --accent-color: #d4a373;
+        --bg-color: #3e2723;
+        --surface-color: #4e342e;
+        --text-primary: #f5f5f5;
+        --text-secondary: #bcaaa4;
+        --board-bg: #2d1b17;
+        --cell-bg: #5d4037;
+        --elevation-low: 0 4px 6px rgba(0,0,0,0.3);
+        --elevation-high: 0 12px 24px rgba(0,0,0,0.5);
+        --cell-shadow: inset 0 1px 3px rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.4);
+        --win-color: #689f38;
+        --lose-color: #d32f2f;
+    }
+
+    body.dark-mode {
+        --bg-color: #1a0f0d;
+        --surface-color: #2d1b17;
+        --text-primary: #e0e0e0;
+        --text-secondary: #8d6e63;
+        --board-bg: #000000;
+        --cell-bg: #3e2723;
+    }
+   * {
+    touch-action: manipulation; /* Zoom delay ko khatam karta hai */
+    -webkit-user-select: none;   /* User text select na kar sake */
+}
+
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        height: 100dvh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        position: relative;
+    }
+
+    .pattern-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.1; transition: opacity 0.3s ease; }
+    .pat-grid { background-image: repeating-linear-gradient(0deg, transparent, transparent 40px, var(--text-secondary) 41px), repeating-linear-gradient(90deg, transparent, transparent 40px, var(--text-secondary) 41px); }
+    .pat-dots { background-image: radial-gradient(var(--text-secondary) 2px, transparent 2px); background-size: 30px 30px; }
+    .pat-lines { background: repeating-linear-gradient(45deg, var(--surface-color), var(--surface-color) 10px, var(--bg-color) 10px, var(--bg-color) 20px); }
+    .pat-cross { background-image: linear-gradient(45deg, var(--surface-color) 25%, transparent 25%, transparent 75%, var(--surface-color) 75%, var(--surface-color)), linear-gradient(45deg, var(--surface-color) 25%, transparent 25%, transparent 75%, var(--surface-color) 75%, var(--surface-color)); background-size: 60px 60px; background-position: 0 0, 30px 30px; }
+
+    .app-bar { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; background-color: var(--surface-color); box-shadow: var(--elevation-low); z-index: 10; border-bottom: 2px solid rgba(0,0,0,0.2); }
+    .app-title { font-size: 1.4rem; font-weight: 800; color: var(--accent-color); text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+    .settings-btn { background: none; border: none; font-size: 1.4rem; color: var(--text-secondary); cursor: pointer; padding: 8px; transition: transform 0.2s; }
+    .settings-btn:active { transform: rotate(45deg); }
+
+    .main-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 10px 20px; width: 100%; max-width: 500px; margin: 0 auto; z-index: 1; }
+    .status-badge { background-color: var(--primary-color); color: #fff; padding: 8px 24px; border-radius: 4px; font-weight: 600; box-shadow: var(--elevation-low); border: 1px solid rgba(255,255,255,0.1); }
+    
+    .scoreboard { display: flex; width: 100%; justify-content: space-between; gap: 12px; }
+    .score-card { flex: 1; background: var(--surface-color); padding: 12px 5px; border-radius: 4px; text-align: center; box-shadow: var(--elevation-low); border: 1px solid rgba(0,0,0,0.2); }
+    .score-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; display: block; margin-bottom: 4px; }
+    .score-value { font-size: 1.4rem; font-weight: 800; color: var(--accent-color); }
+
+    .game-board-container { width: 100%; display: flex; justify-content: center; }
+/* Updated CSS to prevent cell resizing */
+
+.game-board { 
+    display: grid; 
+    /* This ensures exactly 3 equal columns that never change size */
+    grid-template-columns: repeat(3, 1fr); 
+    grid-template-rows: repeat(3, 1fr); 
+    gap: 10px; 
+    background-color: var(--board-bg); 
+    padding: 10px; 
+    border-radius: 8px; 
+    width: 100%; 
+    /* Locks the board to a square */
+    aspect-ratio: 1 / 1; 
+    position: relative; 
+    box-shadow: var(--elevation-high);
+    /* Prevents layout shifts */
+    box-sizing: border-box; 
+}
+
+.cell { 
+    background: var(--cell-bg); 
+    border-radius: 4px; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    /* Fixed font-size ensures the 'X' or 'O' doesn't push the borders */
+    font-size: 3rem; 
+    cursor: pointer; 
+    box-shadow: var(--cell-shadow); 
+    transition: background 0.2s, transform 0.2s; 
+    color: var(--text-primary);
+    /* Essential: ensures padding/border doesn't add to the width */
+    width: 100%;
+    height: 100%;
+    overflow: hidden; 
+}
+
+/* Updated Active state: only scale the inside, don't affect the grid */
+.cell:active { 
+    transform: scale(0.95); 
+    background: var(--primary-color); 
+}
+
+    .cell.winning { background-color: var(--accent-color); color: var(--bg-color) !important; }
+
+    .hint-pulse { animation: wood-glow 1.5s infinite; border: 3px solid var(--accent-color) !important; z-index: 2; }
+    @keyframes wood-glow {
+        0% { box-shadow: 0 0 5px var(--accent-color); }
+        50% { box-shadow: 0 0 25px var(--accent-color); }
+        100% { box-shadow: 0 0 5px var(--accent-color); }
+    }
+
+    .controls-area { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .segmented-control { display: flex; background: var(--board-bg); padding: 4px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.05); }
+    .seg-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); font-weight: 600; cursor: pointer; transition: all 0.3s; border-radius: 2px; font-size: 0.9rem; }
+    .seg-btn.active { background-color: var(--primary-color); color: #fff; }
+
+    .btn-hint { background-color: var(--accent-color); color: var(--bg-color); padding: 10px; border: none; border-radius: 4px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-transform: uppercase; box-shadow: var(--elevation-low); }
+    .btn-hint:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .action-buttons { display: flex; gap: 12px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    
+
+    .btn-restart { background-color: var(--primary-color); color: #fff; box-shadow: var(--elevation-low); }
+    .btn-reset { background-color: transparent; color: var(--text-primary); border: 2px solid var(--primary-color); }
+
+    .strike-line { position: absolute; background-color: var(--accent-color); border-radius: 10px; pointer-events: none; z-index: 5; opacity: 0.7; transition: all 0.5s; }
+    .strike-row-1 { top: 16.6%; left: 5%; height: 6px; width: 0; }
+    .strike-row-2 { top: 50%; left: 5%; height: 6px; width: 0; }
+    .strike-row-3 { top: 83.3%; left: 5%; height: 6px; width: 0; }
+    .strike-col-1 { left: 16.6%; top: 5%; width: 6px; height: 0; }
+    .strike-col-2 { left: 50%; top: 5%; width: 6px; height: 0; }
+    .strike-col-3 { left: 83.3%; top: 5%; width: 6px; height: 0; }
+    .strike-diag-1 { top: 0; left: 0; height: 6px; width: 0; transform: rotate(45deg); transform-origin: top left; }
+    .strike-diag-2 { top: 0; right: 0; height: 6px; width: 0; transform: rotate(-45deg); transform-origin: top right; }
+    .active.strike-row-1, .active.strike-row-2, .active.strike-row-3 { width: 90%; }
+    .active.strike-col-1, .active.strike-col-2, .active.strike-col-3 { height: 90%; }
+    .active.strike-diag-1, .active.strike-diag-2 { width: 140%; }
+
+    .winner-banner { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); width: 85%; padding: 30px 20px; z-index: 100; display: flex; flex-direction: column; align-items: center; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); background: var(--surface-color); border-radius: 8px; box-shadow: var(--elevation-high); border: 4px solid var(--accent-color); text-align: center; }
+    .winner-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+    .winner-title { font-size: 2.2rem; font-weight: 900; color: var(--accent-color); margin-bottom: 10px; }
+    .winner-gif { width: 100px; height: 100px; object-fit: contain; margin-bottom: 15px; border-radius: 8px; }
+
+    .celeb-emojis { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+    .sad-emoji-img { width: 80px; height: 80px; object-fit: contain; margin-bottom: 15px; border-radius: 50%; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 200; display: flex; justify-content: center; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .settings-sheet { background: var(--surface-color); width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 30px; transform: translateY(100%); transition: transform 0.4s ease; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.open .settings-sheet { transform: translateY(0); }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .section-label { font-size: 0.8rem; font-weight: 800; color: var(--accent-color); text-transform: uppercase; margin-bottom: 15px; display: block; letter-spacing: 1px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+    .theme-option { width: 100%; aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 2px solid transparent; box-shadow: var(--elevation-low); }
+    .theme-option.selected { border-color: #fff; transform: scale(1.1); }
+
+    .about-container { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    .about-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .social-link { display: flex; align-items: center; justify-content: space-between; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px; text-decoration: none; color: var(--text-primary); margin-bottom: 10px; }
+
+    .privacy-policy { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 20px; margin-top: 20px; }
+    .privacy-header { font-size: 1.1rem; font-weight: 800; color: var(--accent-color); margin-bottom: 12px; border-bottom: 1px solid var(--accent-color); padding-bottom: 8px; }
+
+    .ad-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 300; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .ad-overlay.open { opacity: 1; pointer-events: auto; }
+    .ad-container { background: var(--surface-color); padding: 20px; border-radius: 12px; max-width: 90%; text-align: center; position: relative; }
+    .ad-timer { font-size: 1.2rem; color: var(--accent-color); font-weight: 800; margin-bottom: 15px; }
+    .ad-close-btn { position: absolute; top: 10px; right: 10px; background: var(--accent-color); color: var(--bg-color); border: none; padding: 8px 12px; border-radius: 4px; font-weight: 700; cursor: pointer; display: none; }
+    .ad-close-btn.visible { display: block; }
+
+    .hide { display: none !important; }
+    @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .mark-anim { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .toast {
+    position: fixed;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--surface-color); /* Theme ke hisaab se dark background */
+    color: var(--accent-color); /* Highlighted text color */
+    padding: 12px 20px;
+    border-radius: 8px; /* Wood theme ke liye thoda square-ish round */
+    border: 1px solid var(--accent-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 9999;
+    transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-weight: 600;
+}
+
+.toast.show {
+    bottom: 40px;
+}
+
+.toast i {
+    font-size: 1.2rem;
+}
+
+/* Bottom Banner Styling */
+.ad-footer-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60px; /* Chota banner taaki game crash na dikhe */
+    background: var(--surface-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    border-top: 2px solid var(--accent-color);
+    overflow: hidden;
+}
+
+/* Floating Social Bar */
+.floating-social {
+    position: fixed;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 99;
+}
+
+.floating-social a {
+    background: var(--primary-color);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    box-shadow: var(--elevation-low);
+    border: 1px solid var(--accent-color);
+}
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Lag prevent karne ke liye scroll disable karein */
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Screen ke hisaab se auto-adjust hoga */
+}
+
+.game-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+/* Glow Effect on Click */
+.cell-active {
+  box-shadow: 0 0 3px cyan;
+  transition: box-shadow 0.2s ease;
+}
+
+/* Screen Shake Animation */
+@keyframes shake {
+  0% { transform: translate(1px, 1px) rotate(0deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  40% { transform: translate(3px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+.shake-effect {
+  animation: shake 0.3s;
+}
