@@ -1,0 +1,16 @@
+{
+  "short_name": "TTT Pro",
+  "name": "Tic-Tac-Toe Pro Wood",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#8d6e63",
+  "background_color": "#3e2723",
+  "icons": [
+    {
+      "src": "https://static.vecteezy.com/system/resources/previews/053/292/692/non_2x/party-face-emoji-on-transparent-free-png.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
