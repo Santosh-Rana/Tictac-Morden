@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#8d6e63">
 <title>Tic-Tac-Toe Pro - Wood Edition</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css"></link>
+<link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<script src="https://pl28538646.effectivegatecpm.com/61/46/8d/61468d1350a2c4ee9a368e907a912442.js"></script>
 </head>
 <body>
 
@@ -16,7 +16,7 @@
 
 <header class="app-bar">
     <div class="app-title">TIC-TAC-TOE PRO</div>
-    <button class="settings-btn" onclick="toggleSettings(true)">
+    <button class="settings-btn" onclick="toggleSettings(true)" aria-label="Settings">
         <i class="fa-solid fa-gear"></i>
     </button>
 </header>
@@ -136,8 +136,8 @@
         <div class="privacy-policy"> 
             <div class="privacy-header">Privacy Policy</div>
             <div>
-                <p><strong>Data :</strong> This application does not collect any personal data or information from users.</p>
-                <p><strong>privacy ContentCollection:</strong> No login credential,personal information or sensetive data is stored or tracked</p>
+                <p><strong>Data:</strong> This application does not collect any personal data or information from users.</p>
+                <p><strong>Content Collection:</strong> No login credentials, personal information or sensitive data is stored or tracked.</p>
                 <p><strong>Game Data:</strong> All game scores and settings remain local to your device or browser session only.</p>
                 <p><strong>External Links:</strong> Social media links open in your external browser and are subject to their respective privacy policies.</p>
                 <p><strong>Privacy Commitment:</strong> Your gameplay experience is completely private and secure.</p>
@@ -145,47 +145,21 @@
         </div>
     </div>
 </div>
+
 <div id="toast" class="toast">
     <i id="toast-icon"></i> 
     <span id="toast-text"></span>
 </div>
+
 <div class="floating-social">
-    <a href="https://www.instagram.com/santosh_rana_23/" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-    <a href="https://x.com/Santosh_code143" target="_blank"><i class="fa-brands fa-x-twitter"></i></a>
+    <a href="https://www.instagram.com/santosh_rana_23/" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    <a href="https://x.com/Santosh_code143" target="_blank" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
 </div>
 
-<div class="ad-footer-banner">
-    <script type="text/javascript">
-	atOptions = {
-		'key' : '671d218c790a52b51d0c660d585a3e8a',
-		'format' : 'iframe',
-		'height' : 50,
-		'width' : 320,
-		'params' : {}
-	};
-    </script>
-    <script type="text/javascript" src="//www.highperformanceformat.com/671d218c790a52b51d0c660d585a3e8a/invoke.js"></script>
+<div class="ad-footer-banner" id="ad-banner">
+    <div id="ad-content"></div>
 </div>
  
 <script src="script.js"></script>
-<script>
-  atOptions = {
-    'key': '671d218c790a52b51d0c660d585a3e8a',
-    'format': 'iframe',
-    'height': 50,
-    'width': 320,
-    'params': {}
-  };
-</script>
-<script src="https://www.highperformanceformat.com/671d218c790a52b51d0c660d585a3e8a/invoke.js"></script>
-
-<script>
-    
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js');
-}
-
-</script>
-	
 </body>
-              </html>
+</html>
