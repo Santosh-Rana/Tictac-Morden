@@ -1,0 +1,92 @@
+:root {
+    --primary-color: #8d6e63; --accent-color: #d4a373; --bg-color: #3e2723;
+    --surface-color: #4e342e; --text-primary: #f5f5f5; --text-secondary: #bcaaa4;
+    --board-bg: #2d1b17; --cell-bg: #5d4037; --win-color: #689f38; --lose-color: #d32f2f;
+    --elevation-low: 0 4px 6px rgba(0,0,0,0.3); --elevation-high: 0 12px 24px rgba(0,0,0,0.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+body {
+    font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color);
+    color: var(--text-primary); height: 100dvh; width: 100vw;
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+
+/* Floating Window Fix */
+.main-container {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 15px;
+    gap: 15px; width: 100%; max-width: 500px; margin: 0 auto;
+    scrollbar-width: none;
+}
+.main-container::-webkit-scrollbar { display: none; }
+
+.app-bar { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: var(--surface-color); z-index: 10; border-bottom: 2px solid rgba(0,0,0,0.2); }
+.app-title { font-weight: 800; color: var(--accent-color); }
+
+.scoreboard { display: flex; width: 100%; gap: 10px; }
+.score-card { flex: 1; background: var(--surface-color); padding: 10px; border-radius: 6px; text-align: center; box-shadow: var(--elevation-low); }
+.score-value { font-size: 1.5rem; font-weight: 800; color: var(--accent-color); display: block; }
+
+.game-board {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    background: var(--board-bg); padding: 10px; border-radius: 12px;
+    width: 100%; aspect-ratio: 1; position: relative; box-shadow: var(--elevation-high);
+}
+
+.cell {
+    background: var(--cell-bg); border-radius: 8px; display: flex;
+    justify-content: center; align-items: center; font-size: 3rem;
+    cursor: pointer; box-shadow: inset 0 1px 3px rgba(255,255,255,0.1);
+    transition: transform 0.1s; will-change: transform;
+}
+.cell:active { transform: scale(0.92); }
+
+.strike-line { position: absolute; background-color: var(--accent-color); border-radius: 10px; z-index: 5; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.strike-line.active { opacity: 0.8; }
+
+/* Reuse your existing Strike Classes (.strike-row-1, etc.) from the previous code here */
+.strike-row-1 { top: 16.6%; left: 5%; height: 6px; width: 90%; }
+.strike-row-2 { top: 50%; left: 5%; height: 6px; width: 90%; }
+.strike-row-3 { top: 83.3%; left: 5%; height: 6px; width: 90%; }
+.strike-col-1 { left: 16.6%; top: 5%; width: 6px; height: 90%; }
+.strike-col-2 { left: 50%; top: 5%; width: 6px; height: 90%; }
+.strike-col-3 { left: 83.3%; top: 5%; width: 6px; height: 90%; }
+.strike-diag-1 { top: 0; left: 0; height: 6px; width: 140%; transform: rotate(45deg); transform-origin: top left; }
+.strike-diag-2 { top: 0; right: 0; height: 6px; width: 140%; transform: rotate(-45deg); transform-origin: top right; }
+
+/* UI Overlays */
+.ad-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+.ad-overlay.open { display: flex; }
+
+.winner-banner { 
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); 
+    background: var(--surface-color); padding: 30px; border-radius: 15px; 
+    border: 4px solid var(--accent-color); z-index: 100; opacity: 0; 
+    pointer-events: none; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center; width: 80%;
+}
+.winner-banner.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+
+.toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: var(--surface-color); color: var(--accent-color); padding: 12px 25px; border-radius: 50px; border: 1px solid var(--accent-color); z-index: 3000; transition: 0.4s; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.toast.show { bottom: 30px; }
+
+/* Buttons & Segments */
+.segmented-control { display: flex; background: var(--board-bg); padding: 4px; border-radius: 8px; width: 100%; margin-bottom: 5px; }
+.seg-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-secondary); font-weight: 700; cursor: pointer; border-radius: 6px; }
+.seg-btn.active { background: var(--primary-color); color: #fff; }
+
+.btn-hint { width: 100%; padding: 12px; background: var(--accent-color); color: var(--bg-color); border: none; border-radius: 8px; font-weight: 800; cursor: pointer; margin-bottom: 5px; }
+.action-buttons { display: flex; gap: 10px; width: 100%; }
+.btn { flex: 1; padding: 15px; border-radius: 8px; border: none; font-weight: 800; cursor: pointer; }
+.btn-restart { background: var(--primary-color); color: #fff; }
+.btn-reset { background: transparent; border: 2px solid var(--primary-color); color: var(--text-primary); flex: 0 0 60px; }
+
+.hide { display: none !important; }
+.hint-pulse { animation: pulse 1.5s infinite; border: 3px solid var(--accent-color); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent-color); } 70% { box-shadow: 0 0 0 15px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.theme-option { aspect-ratio: 1; border-radius: 50%; border: 2px solid transparent; }
+.theme-option.selected { border-color: #fff; transform: scale(1.1); }
