@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tic-Tac-Toe Pro - Wood Edition</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <div id="bg-pattern" class="pattern-bg"></div>
+
+    <div id="offline-screen" class="ad-overlay">
+        <div class="ad-container" style="border: 2px solid var(--lose-color);">
+            <i class="fa-solid fa-wifi-slash" style="font-size: 3.5rem; color: var(--lose-color); margin-bottom: 20px;"></i>
+            <h2 id="off-title">NO CONNECTION</h2>
+            <p id="off-msg" style="margin: 15px 0; color: var(--text-secondary);">Please turn on your internet to play and watch ads.</p>
+            <button class="btn btn-restart" onclick="window.location.reload()">RETRY</button>
+        </div>
+    </div>
+
+    <header class="app-bar">
+        <div class="app-title">TIC-TAC-TOE PRO</div>
+        <button class="settings-btn" onclick="toggleSettings(true)"><i class="fa-solid fa-gear"></i></button>
+    </header>
+
+    <div class="main-container">
+        <div id="winner-banner" class="winner-banner">
+            <div id="emoji-container"></div>
+            <div class="winner-title" id="winner-text">VICTORY!</div>
+            <div id="win-subtext" style="color: var(--text-secondary)">TAP NEW ROUND TO CONTINUE</div>
+        </div>
+
+        <div id="status" class="status-badge">YOUR TURN (X)</div>
+
+        <div class="scoreboard">
+            <div class="score-card"><span class="score-label" id="lbl-px">PLAYER X</span><span id="score-x" class="score-value">0</span></div>
+            <div class="score-card"><span class="score-label" id="lbl-draw">DRAW</span><span id="score-draw" class="score-value">0</span></div>
+            <div class="score-card"><span class="score-label" id="lbl-po">PLAYER O</span><span id="score-o" class="score-value">0</span></div>
+        </div>
+
+        <div class="game-board" id="board">
+            <div id="strike-line" class="strike-line"></div>
+            <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"></div>
+        </div>
+
+        <div class="controls-area">
+            <div class="segmented-control">
+                <button class="seg-btn active" id="mode-ai" onclick="setMode('pva')"><i class="fa-solid fa-robot"></i> VS <i class="fa-solid fa-user"></i></button>
+                <button class="seg-btn" id="mode-human" onclick="setMode('pvp')"><i class="fa-solid fa-user"></i> VS <i class="fa-solid fa-user"></i></button>
+            </div>
+            
+            <div class="segmented-control" id="diff-selector">
+                <button class="seg-btn" id="diff-easy" onclick="setDifficulty('easy')">EASY</button>
+                <button class="seg-btn active" id="diff-medium" onclick="setDifficulty('medium')">MED</button>
+                <button class="seg-btn" id="diff-hard" onclick="setDifficulty('hard')">HARD</button>
+            </div>
+
+            <button id="btn-hint" class="btn-hint hide" onclick="getWinTip()">
+                <i class="fa-solid fa-lightbulb"></i> <span id="hint-btn-text">GET AI TIP</span>
+            </button>
+
+            <button id="btn-watch-ad" class="btn-hint hide" onclick="watchAdForTip()">
+                <i class="fa-solid fa-video"></i> <span id="ad-btn-text">WATCH AD FOR TIP</span>
+            </button>
+
+            <div class="action-buttons">
+                <button class="btn btn-reset" onclick="resetScores()"><i class="fa-solid fa-trash-can"></i></button>
+                <button class="btn btn-restart" id="btn-new-round" onclick="restartGame()">NEW ROUND</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="settings-modal" onclick="if(event.target === this) toggleSettings(false)">
+        <div class="settings-sheet">
+            <div class="sheet-header">
+                <span style="font-size: 1.2rem; font-weight: 800">SETTINGS / सेटिंग्स</span>
+                <button class="settings-btn" onclick="toggleSettings(false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="setting-section">
+                <span class="section-label">LANGUAGE / भाषा</span>
+                <div class="segmented-control">
+                    <button class="seg-btn" id="lang-en" onclick="changeLang('en')">English</button>
+                    <button class="seg-btn" id="lang-hi" onclick="changeLang('hi')">हिन्दी</button>
+                </div>
+            </div>
+
+            <div class="setting-section" style="margin-top:20px">
+                <span class="section-label">THEME / थीम</span>
+                <div class="theme-grid" id="theme-grid"></div>
+            </div>
+
+            <div class="setting-section" style="margin-top:20px">
+                <span class="section-label">DEV INFO</span>
+                <div class="about-container">
+                    <div class="about-row"><span>DEV</span><strong>SANTOSH RANA</strong></div>
+                    <div class="about-row"><span>VER</span><strong>2.0 Pro</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"><i id="toast-icon"></i> <span id="toast-text"></span></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
