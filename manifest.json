@@ -1,15 +1,68 @@
 {
-  "name": "Pro Mobile Web",
-  "short_name": "ProWeb",
-  "start_url": "/index.html",
+  "name": "Tic-Tac-Toe Pro - Wood Edition",
+  "short_name": "TicTacToe Pro",
+  "description": "Professional Tic-Tac-Toe game with AI, multiple difficulty levels, and beautiful wood-themed design",
+  "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
-  "description": "Professional Mobile Friendly Web Application",
+  "background_color": "#3e2723",
+  "theme_color": "#8d6e63",
+  "orientation": "portrait",
+  "scope": "/",
   "icons": [
     {
-      "src": "https://via.placeholder.com/192",
+      "src": "/icons/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["games", "entertainment"],
+  "screenshots": [
+    {
+      "src": "/screenshots/gameplay.png",
+      "sizes": "540x720",
       "type": "image/png"
     }
   ]
