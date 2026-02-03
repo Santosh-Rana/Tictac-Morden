@@ -5,16 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#8d6e63">
 <title>Tic-Tac-Toe Pro - Wood Edition</title>
-<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 
 <div id="bg-pattern" class="pattern-bg"></div>
 
-<header class="app-bar">
+<header class="app-bar glow-effect">
     <div class="app-title">TIC-TAC-TOE PRO</div>
     <button class="settings-btn" onclick="toggleSettings(true)" aria-label="Settings">
         <i class="fa-solid fa-gear"></i>
@@ -22,51 +20,47 @@
 </header>
 
 <div class="main-container">
-    <div id="winner-banner" class="winner-banner">
+    <div id="winner-banner" class="winner-banner glow-effect">
         <div id="emoji-container"></div>
         <div class="winner-title" id="winner-text">VICTORY!</div>
         <div style="color: var(--text-secondary)">TAP NEW ROUND TO CONTINUE</div>
     </div>
 
-    <div id="status" class="status-badge">YOUR TURN (X)</div>
+    <div id="status" class="status-badge glow-effect">YOUR TURN (X)</div>
 
     <div class="scoreboard">
-        <div class="score-card"><span class="score-label">PLAYER X</span><span id="score-x" class="score-value">0</span></div>
-        <div class="score-card"><span class="score-label">DRAW</span><span id="score-draw" class="score-value">0</span></div>
-        <div class="score-card"><span class="score-label">PLAYER O</span><span id="score-o" class="score-value">0</span></div>
+        <div class="score-card glow-effect"><span class="score-label">PLAYER X</span><span id="score-x" class="score-value">0</span></div>
+        <div class="score-card glow-effect"><span class="score-label">DRAW</span><span id="score-draw" class="score-value">0</span></div>
+        <div class="score-card glow-effect"><span class="score-label">PLAYER O</span><span id="score-o" class="score-value">0</span></div>
     </div>
 
     <div class="game-board-container">
-        <div class="game-board" id="board">
+        <div class="game-board glow-effect" id="board">
             <div id="strike-line" class="strike-line"></div>
-            <div class="cell" data-index="0"></div><div class="cell" data-index="1"></div><div class="cell" data-index="2"></div>
-            <div class="cell" data-index="3"></div><div class="cell" data-index="4"></div><div class="cell" data-index="5"></div>
-            <div class="cell" data-index="6"></div><div class="cell" data-index="7"></div><div class="cell" data-index="8"></div>
+            <div class="cell glow-cell" data-index="0"></div><div class="cell glow-cell" data-index="1"></div><div class="cell glow-cell" data-index="2"></div>
+            <div class="cell glow-cell" data-index="3"></div><div class="cell glow-cell" data-index="4"></div><div class="cell glow-cell" data-index="5"></div>
+            <div class="cell glow-cell" data-index="6"></div><div class="cell glow-cell" data-index="7"></div><div class="cell glow-cell" data-index="8"></div>
         </div>
     </div>
 
     <div class="controls-area">
-        <div class="segmented-control">
+        <div class="segmented-control glow-effect">
             <button class="seg-btn active" id="mode-ai" onclick="setMode('pva')"> <i class="fa-solid fa-robot"></i> VS <i class="fa-solid fa-user"></i> </button>
             <button class="seg-btn" id="mode-human" onclick="setMode('pvp')"> <i class="fa-solid fa-user"></i> VS <i class="fa-solid fa-user"></i> </button>
         </div>
-        <div class="segmented-control" id="diff-selector">
+        <div class="segmented-control glow-effect" id="diff-selector">
             <button class="seg-btn" id="diff-easy" onclick="setDifficulty('easy')">EASY</button>
             <button class="seg-btn active" id="diff-medium" onclick="setDifficulty('medium')">MEDIUM</button>
             <button class="seg-btn" id="diff-hard" onclick="setDifficulty('hard')">HARD</button>
         </div>
         
-        <button id="btn-hint" class="btn-hint hide" onclick="getWinTip()">
+        <button id="btn-hint" class="btn-hint hide glow-effect" onclick="getWinTip()">
             <i class="fa-solid fa-lightbulb"></i> <span id="hint-text">GET AI TIP (3 LEFT)</span>
         </button>
 
-        <button id="btn-watch-ad" class="btn-hint hide" onclick="watchAdForTip()">
-            <i class="fa-solid fa-video"></i> <span>WATCH AD TO UNLOCK 1 TIP</span>
-        </button>
-
         <div class="action-buttons">
-            <button class="btn btn-reset" onclick="resetScores()"><i class="fa-solid fa-trash-can"></i></button>
-            <button class="btn btn-restart" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> NEW ROUND</button>
+            <button class="btn btn-reset glow-effect" onclick="resetScores()"><i class="fa-solid fa-trash-can"></i></button>
+            <button class="btn btn-restart glow-effect" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> NEW ROUND</button>
         </div>
     </div>
 </div>
@@ -154,10 +148,6 @@
 <div class="floating-social">
     <a href="https://www.instagram.com/santosh_rana_23/" target="_blank" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
     <a href="https://x.com/Santosh_code143" target="_blank" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
-</div>
-
-<div class="ad-footer-banner" id="ad-banner">
-    <div id="ad-content"></div>
 </div>
  
 <script src="script.js"></script>
